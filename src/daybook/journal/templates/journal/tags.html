@@ -1,0 +1,18 @@
+{% extends "journal/base.html" %}
+{% block title %}Tags – daybook{% endblock %}
+{% block content %}
+<h1>Tags</h1>
+{% if tags %}
+<p class="muted">{{ tags|length }} tag{{ tags|length|pluralize }}. Bigger tags are used more often.</p>
+<ul class="tag-cloud">
+  {% for tag in tags %}
+  <li><a class="tag size-{{ tag.size }}" href="{{ tag.get_absolute_url }}">#{{ tag.name }} <span class="count">{{ tag.uses }}</span></a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty">
+  <p>No tags yet.</p>
+  <p class="muted">Add tags such as <em>travel</em> or <em>work</em> when you write an entry, separated by commas.</p>
+</div>
+{% endif %}
+{% endblock %}

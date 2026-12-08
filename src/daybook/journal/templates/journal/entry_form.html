@@ -1,0 +1,54 @@
+{% extends "journal/base.html" %}
+{% block title %}{% if creating %}New entry{% else %}Edit · {{ entry.display_title }}{% endif %} – daybook{% endblock %}
+{% block content %}
+<h1>{% if creating %}New entry{% else %}Edit entry{% endif %}</h1>
+<form class="entry-form" method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="errors">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="row">
+    <div class="field date">
+      {{ form.entry_date.label_tag }}
+      {{ form.entry_date }}
+      {{ form.entry_date.errors }}
+    </div>
+    <div class="field grow">
+      {{ form.title.label_tag }}
+      {{ form.title }}
+      {{ form.title.errors }}
+    </div>
+  </div>
+  <div class="field">
+    {{ form.body.label_tag }}
+    {{ form.body }}
+    {{ form.body.errors }}
+    <details class="cheatsheet">
+      <summary>Formatting</summary>
+      <ul>
+        <li><code>**bold**</code>, <code>*italic*</code>, <code>~~struck~~</code>, <code>`code`</code></li>
+        <li><code>- item</code> for lists, <code>1. step</code> for numbered lists</li>
+        <li><code>- [ ] to do</code> and <code>- [x] done</code> for checklists</li>
+        <li><code>&gt; words</code> for quotes, <code>---</code> for a divider</li>
+        <li>Web addresses become links; a blank line starts a new paragraph</li>
+      </ul>
+    </details>
+  </div>
+  <fieldset class="field mood-picker">
+    <legend>Mood</legend>
+    {{ form.mood }}
+    {{ form.mood.errors }}
+  </fieldset>
+  <div class="field">
+    {{ form.tags_text.label_tag }}
+    {{ form.tags_text }}
+    <small class="muted">{{ form.tags_text.help_text }}</small>
+    {{ form.tags_text.errors }}
+  </div>
+  <div class="field check">
+    {{ form.starred }} {{ form.starred.label_tag }}
+  </div>
+  <div class="actions">
+    <button class="button primary" type="submit">{% if creating %}Save entry{% else %}Save changes{% endif %}</button>
+    <a class="button" href="{% if creating %}{% url 'journal:entries' %}{% else %}{{ entry.get_absolute_url }}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

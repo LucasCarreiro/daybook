@@ -1,0 +1,20 @@
+{% load journal_extras %}<article class="card {{ entry.entry_date|weekday_class }}">
+  <a class="date-block" href="{% url 'journal:day' entry.entry_date %}" title="Everything from {{ entry.entry_date|date:'l, j F Y' }}">
+    <span class="weekday">{{ entry.entry_date|date:"D" }}</span>
+    <span class="daynum">{{ entry.entry_date|date:"j" }}</span>
+    <span class="month">{{ entry.entry_date|date:"M Y" }}</span>
+  </a>
+  <div class="card-body">
+    {% if entry.has_title %}
+    <h3><a href="{{ entry.get_absolute_url }}">{{ entry.title }}</a>{% if entry.starred %} <span class="star" title="Starred">★</span>{% endif %}</h3>
+    <p class="excerpt">{{ entry.excerpt }}</p>
+    {% else %}
+    <p class="excerpt untitled"><a href="{{ entry.get_absolute_url }}">{{ entry.excerpt }}</a>{% if entry.starred %} <span class="star" title="Starred">★</span>{% endif %}</p>
+    {% endif %}
+    <p class="meta">
+      {% if entry.mood %}<span class="mood mood-{{ entry.mood }}">{{ entry.mood_face }} {{ entry.mood|mood_label }}</span>{% endif %}
+      <span>{{ entry.word_count }} {{ entry.word_count|plural:"word,words" }}</span>
+      {% for tag in entry.tags.all %}<a class="tag" href="{{ tag.get_absolute_url }}">#{{ tag.name }}</a>{% endfor %}
+    </p>
+  </div>
+</article>

@@ -1,0 +1,48 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}daybook{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'journal/daybook.css' %}">
+<link rel="icon" href="{% static 'journal/icon.svg' %}" type="image/svg+xml">
+</head>
+<body>
+{% with current=request.resolver_match.url_name %}
+<header class="masthead">
+  <a class="brand" href="{% url 'journal:entries' %}"><span class="brand-mark" aria-hidden="true"></span>daybook</a>
+  {% if user.is_authenticated %}
+  <nav class="nav" aria-label="Main">
+    <a href="{% url 'journal:entries' %}"{% if current == "entries" %} aria-current="page"{% endif %}>Entries</a>
+    <a href="{% url 'journal:day' today %}"{% if current == "day" %} aria-current="page"{% endif %}>Today</a>
+    <a href="{% url 'journal:calendar' %}"{% if current == "calendar_month" %} aria-current="page"{% endif %}>Calendar</a>
+    <a href="{% url 'journal:on_this_day' %}"{% if current == "on_this_day" %} aria-current="page"{% endif %}>On this day</a>
+    <a href="{% url 'journal:tags' %}"{% if current == "tags" %} aria-current="page"{% endif %}>Tags</a>
+    <a href="{% url 'journal:stats' %}"{% if current == "stats" %} aria-current="page"{% endif %}>Stats</a>
+    <a href="{% url 'journal:backup' %}"{% if current == "backup" %} aria-current="page"{% endif %}>Backup</a>
+  </nav>
+  <a class="button primary write" href="{% url 'journal:entry_create' %}">New entry</a>
+  {% endif %}
+</header>
+{% endwith %}
+{% if messages %}
+<div class="notices">
+  {% for message in messages %}<p class="notice {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+</div>
+{% endif %}
+<main class="page">
+{% block content %}{% endblock %}
+</main>
+<footer class="footer">
+  {% if user.is_authenticated %}
+  <span>Signed in as <strong>{{ user.get_username }}</strong></span>
+  <a href="{% url 'password_change' %}">Change password</a>
+  {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+  <form class="inline" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link" type="submit">Sign out</button></form>
+  {% else %}
+  <span>daybook {{ daybook_version }}</span>
+  {% endif %}
+</footer>
+</body>
+</html>

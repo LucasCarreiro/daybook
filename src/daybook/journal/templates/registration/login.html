@@ -1,0 +1,17 @@
+{% extends "journal/base.html" %}
+{% block title %}Sign in – daybook{% endblock %}
+{% block content %}
+<div class="auth">
+  <h1>Sign in</h1>
+  <p class="muted">Your journal is private. Sign in to read and write.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="errors">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="field">{{ form.username.label_tag }}{{ form.username }}{{ form.username.errors }}</div>
+    <div class="field">{{ form.password.label_tag }}{{ form.password }}{{ form.password.errors }}</div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="actions"><button class="button primary" type="submit">Sign in</button></div>
+  </form>
+  {% if allow_signup %}<p class="muted">New here? <a href="{% url 'signup' %}">Create an account</a>.</p>{% endif %}
+</div>
+{% endblock %}

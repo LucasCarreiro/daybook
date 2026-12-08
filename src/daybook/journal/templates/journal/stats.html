@@ -1,0 +1,53 @@
+{% extends "journal/base.html" %}
+{% block title %}Stats – daybook{% endblock %}
+{% block content %}
+<h1>Stats</h1>
+{% if summary.entries %}
+<section class="tiles">
+  <div class="tile"><span class="value">{{ summary.entries }}</span><span class="label">{% if summary.entries == 1 %}entry{% else %}entries{% endif %}</span></div>
+  <div class="tile"><span class="value">{{ summary.words }}</span><span class="label">words written</span></div>
+  <div class="tile"><span class="value">{{ summary.days_written }}</span><span class="label">days with an entry</span></div>
+  <div class="tile"><span class="value">{{ summary.average_words }}</span><span class="label">words per entry</span></div>
+  <div class="tile"><span class="value">{% if summary.current %}{{ summary.current.days }}{% else %}0{% endif %}</span><span class="label">day streak now</span></div>
+  <div class="tile"><span class="value">{{ summary.longest.days }}</span><span class="label">longest streak</span><span class="hint">{{ summary.longest.start|date:"j M Y" }} – {{ summary.longest.end|date:"j M Y" }}</span></div>
+  <div class="tile"><span class="value">{{ summary.coverage }}%</span><span class="label">of days covered</span><span class="hint">since {{ summary.first_day|date:"j M Y" }}</span></div>
+  <div class="tile"><span class="value">{% if summary.average_mood %}{{ summary.average_mood }}{% else %}–{% endif %}</span><span class="label">average mood</span><span class="hint">{{ summary.rated }} rated</span></div>
+</section>
+<div class="columns">
+  <section>
+    <h2>Weekdays</h2>
+    <p class="muted">You write most on {{ summary.favourite_weekday }}s.</p>
+    <ul class="bars">
+      {% for name, count, width in weekdays %}<li><span class="bar-label">{{ name|slice:":3" }}</span><span class="bar"><span style="width: {{ width }}%"></span></span><span class="bar-value">{{ count }}</span></li>{% endfor %}
+    </ul>
+  </section>
+  <section>
+    <h2>Moods</h2>
+    <ul class="bars moods">
+      {% for value, face, label, count, width in moods %}<li class="mood-{{ value }}"><span class="bar-label" title="{{ label }}">{{ face }}</span><span class="bar"><span style="width: {{ width }}%"></span></span><span class="bar-value">{{ count }}</span></li>{% endfor %}
+    </ul>
+  </section>
+</div>
+<div class="columns">
+  <section>
+    <h2>Most used tags</h2>
+    {% if summary.top_tags %}
+    <ol class="plain-list">{% for name, uses in summary.top_tags %}<li><span>#{{ name }}</span><span class="muted">{{ uses }}</span></li>{% endfor %}</ol>
+    {% else %}<p class="muted">No tags yet.</p>{% endif %}
+  </section>
+  <section>
+    <h2>Milestones</h2>
+    <ol class="plain-list">
+      <li><span>First entry</span><span class="muted">{{ summary.first_day|date:"j M Y" }}</span></li>
+      <li><span>Busiest month</span><span class="muted">{{ busiest.0|date:"F Y" }} · {{ busiest.1 }}</span></li>
+      <li><span>Longest entry</span><span class="muted">{{ summary.longest_entry_words }} words</span></li>
+    </ol>
+  </section>
+</div>
+{% else %}
+<div class="empty">
+  <p>Numbers appear once you have written something.</p>
+  <a class="button primary" href="{% url 'journal:entry_create' %}">Write an entry</a>
+</div>
+{% endif %}
+{% endblock %}

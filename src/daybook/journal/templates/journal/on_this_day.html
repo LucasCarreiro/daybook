@@ -1,0 +1,21 @@
+{% extends "journal/base.html" %}
+{% block title %}On this day – daybook{% endblock %}
+{% block content %}
+<h1>On this day <span class="muted">· {{ today|date:"j F" }}</span></h1>
+{% if groups %}
+<p class="muted">{{ count }} {% if count == 1 %}entry{% else %}entries{% endif %} written on a {{ today|date:"j F" }} in earlier years.</p>
+{% for years, entries in groups %}
+<section class="memory-group">
+  <h2>{% if years == 1 %}A year ago{% else %}{{ years }} years ago{% endif %} <span class="muted">· {{ entries.0.entry_date|date:"Y" }}</span></h2>
+  <ol class="entries">
+    {% for entry in entries %}<li>{% include "journal/_entry_card.html" %}</li>{% endfor %}
+  </ol>
+</section>
+{% endfor %}
+{% else %}
+<div class="empty">
+  <p>No memories from a {{ today|date:"j F" }} yet.</p>
+  <p class="muted">Entries written today will show up here on the same date next year.</p>
+</div>
+{% endif %}
+{% endblock %}

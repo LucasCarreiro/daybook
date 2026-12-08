@@ -1,0 +1,26 @@
+{% extends "journal/base.html" %}{% load journal_extras %}
+{% block title %}{{ entry.entry_date|date:"D j M Y" }} · {{ entry.display_title }} – daybook{% endblock %}
+{% block content %}
+<article class="entry {{ entry.entry_date|weekday_class }}">
+  <header class="entry-head">
+    <a class="date-line" href="{% url 'journal:day' entry.entry_date %}">{{ entry.entry_date|date:"l, j F Y" }}</a>
+    <h1{% if not entry.has_title %} class="untitled"{% endif %}>{{ entry.display_title }}{% if entry.starred %} <span class="star" title="Starred">★</span>{% endif %}</h1>
+    <p class="meta">
+      {% if entry.mood %}<span class="mood mood-{{ entry.mood }}">{{ entry.mood_face }} {{ entry.mood|mood_label }}</span>{% endif %}
+      <span>{{ entry.word_count }} {{ entry.word_count|plural:"word,words" }} · {{ entry.reading_minutes }} min read</span>
+      {% for tag in entry.tags.all %}<a class="tag" href="{{ tag.get_absolute_url }}">#{{ tag.name }}</a>{% endfor %}
+    </p>
+  </header>
+  <div class="prose">{{ entry.body|rich }}</div>
+  <p class="stamp muted">Written {{ entry.created_at|date:"j M Y, H:i" }}{% if entry.was_edited %} · edited {{ entry.updated_at|date:"j M Y, H:i" }}{% endif %}</p>
+  <div class="actions">
+    <a class="button" href="{% url 'journal:entry_update' entry.pk %}">Edit</a>
+    <form class="inline" method="post" action="{% url 'journal:entry_star' entry.pk %}">{% csrf_token %}<button class="button" type="submit">{% if entry.starred %}★ Remove star{% else %}☆ Star{% endif %}</button></form>
+    <a class="button danger" href="{% url 'journal:entry_delete' entry.pk %}">Delete</a>
+  </div>
+</article>
+<nav class="pager" aria-label="Nearby entries">
+  {% if older %}<a class="neighbour" href="{{ older.get_absolute_url }}"><span class="muted">← Older · {{ older.entry_date|date:"j M Y" }}</span>{{ older.display_title }}</a>{% else %}<span></span>{% endif %}
+  {% if newer %}<a class="neighbour right" href="{{ newer.get_absolute_url }}"><span class="muted">Newer · {{ newer.entry_date|date:"j M Y" }} →</span>{{ newer.display_title }}</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endblock %}

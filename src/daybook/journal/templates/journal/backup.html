@@ -1,0 +1,32 @@
+{% extends "journal/base.html" %}
+{% block title %}Backup – daybook{% endblock %}
+{% block content %}
+<h1>Backup</h1>
+<div class="columns">
+  <section class="panel">
+    <h2>Download</h2>
+    <p>Your journal holds <strong>{{ entry_count }}</strong> {% if entry_count == 1 %}entry{% else %}entries{% endif %}.</p>
+    <p class="muted">JSON keeps everything and can be imported again. Markdown is easy to read, print or keep in any notes app.</p>
+    <div class="actions">
+      <a class="button primary" href="{% url 'journal:export' 'json' %}" download>Download JSON</a>
+      <a class="button" href="{% url 'journal:export' 'md' %}" download>Download Markdown</a>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Import</h2>
+    <p class="muted">Bring entries back from a JSON backup. Entries with the same date, title and text as one already in your journal are skipped.</p>
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <div class="field">
+        {{ form.backup.label_tag }}
+        {{ form.backup }}
+        {{ form.backup.errors }}
+      </div>
+      <div class="field check">
+        {{ form.allow_duplicates }} {{ form.allow_duplicates.label_tag }}
+      </div>
+      <div class="actions"><button class="button" type="submit">Import</button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

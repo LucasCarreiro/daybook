@@ -1,0 +1,44 @@
+{% extends "journal/base.html" %}{% load journal_extras %}
+{% block title %}{% if query.active %}Search · {% endif %}daybook{% endblock %}
+{% block content %}
+<section class="toolbar">
+  <form class="search" method="get" action="{% url 'journal:entries' %}" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search words, &quot;phrases&quot;, tag:travel, mood:&gt;=4, is:starred, year:2026" aria-label="Search entries">
+    <button class="button" type="submit">Search</button>
+  </form>
+  <div class="badges">
+    {% if streak %}<span class="badge streak" title="Days in a row with at least one entry">🔥 {{ streak.days }}-day streak</span>{% endif %}
+    {% if memories %}<a class="badge" href="{% url 'journal:on_this_day' %}">🕰️ {{ memories }} {{ memories|plural:"memory,memories" }} from this day</a>{% endif %}
+    {% if has_entries and not wrote_today %}<a class="badge nudge" href="{% url 'journal:entry_create' %}">✏️ Nothing written today yet</a>{% endif %}
+  </div>
+</section>
+{% if query.active %}
+<p class="summary">{{ page.paginator.count }} {{ page.paginator.count|plural }} {{ query.describe|join:", " }} · <a href="{% url 'journal:entries' %}">clear search</a></p>
+{% endif %}
+{% if page.object_list %}
+<ol class="entries">
+  {% for entry in page.object_list %}
+  {% ifchanged entry.entry_date.year entry.entry_date.month %}<li class="month-heading"><h2>{{ entry.entry_date|date:"F Y" }}</h2></li>{% endifchanged %}
+  <li>{% include "journal/_entry_card.html" %}</li>
+  {% endfor %}
+</ol>
+{% if page.has_other_pages %}
+<nav class="pager" aria-label="Pages">
+  {% if page.has_previous %}<a class="button" href="{% querystring page=page.previous_page_number %}">← Newer</a>{% else %}<span></span>{% endif %}
+  <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="button" href="{% querystring page=page.next_page_number %}">Older →</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endif %}
+{% elif query.active %}
+<div class="empty">
+  <p>No entries match this search.</p>
+  <p class="muted">Try fewer words, or filters like <code>tag:travel</code>, <code>mood:good</code>, <code>month:2026-12</code> or <code>-is:starred</code>.</p>
+</div>
+{% else %}
+<div class="empty">
+  <h2>Your journal is empty</h2>
+  <p>Start with a few lines about today. Nobody else can read it.</p>
+  <a class="button primary" href="{% url 'journal:entry_create' %}">Write the first entry</a>
+</div>
+{% endif %}
+{% endblock %}

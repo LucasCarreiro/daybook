@@ -1,0 +1,16 @@
+{% extends "journal/base.html" %}
+{% block title %}Delete · {{ entry.display_title }} – daybook{% endblock %}
+{% block content %}
+<div class="confirm">
+  <h1>Delete “{{ entry.display_title }}”?</h1>
+  <p>This entry from <strong>{{ entry.entry_date|date:"l, j F Y" }}</strong> ({{ entry.word_count }} words) will be removed for good.</p>
+  <p class="muted">Want a copy first? <a href="{% url 'journal:backup' %}">Download a backup</a>.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="actions">
+      <button class="button danger" type="submit">Delete entry</button>
+      <a class="button" href="{{ entry.get_absolute_url }}">Keep it</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

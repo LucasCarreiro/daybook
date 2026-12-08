@@ -1,0 +1,9 @@
+{% extends "journal/base.html" %}
+{% block title %}Not found – daybook{% endblock %}
+{% block content %}
+<div class="empty">
+  <h1>Nothing here</h1>
+  <p class="muted">That page or entry doesn't exist, or it belongs to someone else's journal.</p>
+  <a class="button" href="{% url 'journal:entries' %}">Back to the journal</a>
+</div>
+{% endblock %}

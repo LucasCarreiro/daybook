@@ -1,0 +1,39 @@
+{% extends "journal/base.html" %}
+{% block title %}{{ month_start|date:"F Y" }} – daybook{% endblock %}
+{% block content %}
+<header class="calendar-head">
+  {% if previous %}<a class="button" href="{% url 'journal:calendar_month' previous.0 previous.1 %}" aria-label="Previous month">←</a>{% else %}<span></span>{% endif %}
+  <div>
+    <h1>{{ month_start|date:"F Y" }}</h1>
+    <p class="muted">{% if entry_count %}{{ entry_count }} {% if entry_count == 1 %}entry{% else %}entries{% endif %} on {{ days_written }} {% if days_written == 1 %}day{% else %}days{% endif %}{% else %}No entries this month{% endif %}{% if not is_current %} · <a href="{% url 'journal:calendar' %}">this month</a>{% endif %}</p>
+  </div>
+  {% if next %}<a class="button" href="{% url 'journal:calendar_month' next.0 next.1 %}" aria-label="Next month">→</a>{% else %}<span></span>{% endif %}
+</header>
+<table class="calendar">
+  <thead><tr>{% for name in headers %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+  <tbody>
+    {% for week in weeks %}
+    <tr>
+      {% for cell in week %}
+      <td class="day-{{ cell.weekday }}{% if not cell.in_month %} outside{% endif %}{% if cell.is_today %} today{% endif %}{% if cell.count %} written{% endif %}{% if cell.mood_level %} mood-{{ cell.mood_level }}{% endif %}">
+        {% if cell.count %}
+        <a href="{% url 'journal:day' cell.day %}" title="{{ cell.count }} {% if cell.count == 1 %}entry{% else %}entries{% endif %}">
+          <span class="num">{{ cell.day.day }}</span>
+          <span class="dots" aria-hidden="true">{{ cell.dots }}</span>
+        </a>
+        {% elif cell.is_future %}
+        <span class="num">{{ cell.day.day }}</span>
+        {% else %}
+        <a class="blank" href="{% url 'journal:entry_create' %}?date={{ cell.day|date:'Y-m-d' }}" title="Write for {{ cell.day|date:'j F' }}"><span class="num">{{ cell.day.day }}</span></a>
+        {% endif %}
+      </td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="legend">
+  {% for value, face, label in mood_faces %}<span class="swatch mood-{{ value }}">{{ face }} {{ label }}</span>{% endfor %}
+  <span class="muted">Colours show the average mood of the day; dots count entries.</span>
+</p>
+{% endblock %}

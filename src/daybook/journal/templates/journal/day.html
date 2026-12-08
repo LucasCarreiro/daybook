@@ -1,0 +1,37 @@
+{% extends "journal/base.html" %}{% load journal_extras %}
+{% block title %}{{ day|date:"D j M Y" }} – daybook{% endblock %}
+{% block content %}
+<header class="day-head {{ day|weekday_class }}">
+  <div>
+    <p class="date-line">{{ relative }}</p>
+    <h1>{{ day|date:"l, j F Y" }}</h1>
+  </div>
+  <nav class="day-nav" aria-label="Days">
+    {% if previous_day %}<a class="button" href="{% url 'journal:day' previous_day %}">← Day before</a>{% endif %}
+    <a class="button" href="{% url 'journal:calendar_month' day.year day.month %}">Month</a>
+    {% if next_day %}<a class="button" href="{% url 'journal:day' next_day %}">Day after →</a>{% endif %}
+  </nav>
+</header>
+{% for entry in entries %}
+<article class="entry compact">
+  <h2><a href="{{ entry.get_absolute_url }}">{{ entry.display_title }}</a>{% if entry.starred %} <span class="star" title="Starred">★</span>{% endif %}</h2>
+  <p class="meta">
+    {% if entry.mood %}<span class="mood mood-{{ entry.mood }}">{{ entry.mood_face }} {{ entry.mood|mood_label }}</span>{% endif %}
+    <span>{{ entry.word_count }} {{ entry.word_count|plural:"word,words" }}</span>
+    {% for tag in entry.tags.all %}<a class="tag" href="{{ tag.get_absolute_url }}">#{{ tag.name }}</a>{% endfor %}
+  </p>
+  <div class="prose">{{ entry.body|rich }}</div>
+</article>
+{% empty %}
+<div class="empty">
+  {% if is_future %}
+  <p>This day hasn't happened yet.</p>
+  {% else %}
+  <p>Nothing written on this day.</p>
+  {% endif %}
+</div>
+{% endfor %}
+{% if not is_future %}
+<p class="actions"><a class="button primary" href="{% url 'journal:entry_create' %}?date={{ day|date:'Y-m-d' }}">Write for this day</a></p>
+{% endif %}
+{% endblock %}
